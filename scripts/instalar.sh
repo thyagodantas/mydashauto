@@ -2,9 +2,10 @@
 # Instala o MyDashAuto pelo instalador do Android, com a Play Store como origem.
 # Pelo "adb install", o Android Auto recusa o app em carro de verdade.
 set -e
-cd "$(dirname "$0")/.."
+# Uso: instalar.sh [arquivo.apk]. Sem arquivo, usa o APK compilado neste projeto.
 ADB=${ADB:-adb}
-APK=${1:-app/build/outputs/apk/debug/app-debug.apk}
+APK=${1:-"$(dirname "$0")/../app/build/outputs/apk/debug/app-debug.apk"}
+[ -f "$APK" ] || { echo "Não achei o APK: $APK"; exit 1; }
 APP=io.github.thyagodantas.mydashauto
 NAME=MyDashAuto-instalar.apk
 

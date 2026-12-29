@@ -35,14 +35,15 @@ Projeto em começo. Funciona no simulador oficial do Android Auto (800x480 e 128
 
 ## Instalar
 
-Precisa de Android 10 ou mais novo, JDK 17 e Android SDK.
+Precisa de Android 10 ou mais novo e do [adb](https://developer.android.com/tools/releases/platform-tools) no computador.
 
-1. Compile e instale com o celular no cabo e a depuração USB ligada:
+1. Baixe `MyDashAuto-1.0.0.apk` e `instalar.sh` na [página da versão](https://github.com/thyagodantas/mydashauto/releases/latest). Com o celular no cabo e a depuração USB ligada, rode na pasta dos dois arquivos:
 
    ```bash
-   ./gradlew assembleDebug
-   scripts/instalar.sh
+   sh instalar.sh MyDashAuto-1.0.0.apk
    ```
+
+   Só abrir o APK no celular instala o app, mas ele não aparece no carro.
 
 2. Abra o MyDashAuto no celular e libere localização, notificações e o controle de música.
 3. Conecte no carro e abra o MyDashAuto pela lista de apps.
@@ -50,6 +51,17 @@ Precisa de Android 10 ou mais novo, JDK 17 e Android SDK.
 Instale toda atualização pelo mesmo script. Se instalar de outro jeito, o app some do carro. Para testar sem carro, use o [simulador](https://developer.android.com/training/cars/testing/dhu).
 
 Para usar junto com o Waze ou o Maps, abra o mapa e depois **Dash ao lado**.
+
+### Compilar
+
+Com JDK 17 e Android SDK:
+
+```bash
+./gradlew assembleDebug
+scripts/instalar.sh
+```
+
+O APK compilado por você tem outra assinatura. Para trocar entre ele e o da página da versão, desinstale o app antes. Isso apaga os lugares salvos.
 
 ## Navegar
 

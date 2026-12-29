@@ -24,14 +24,24 @@ The only car so far is a black **2022 Chevrolet Tracker**.
 
 ## Install
 
-You need Android 10 or newer, JDK 17 and the Android SDK. With the phone on a cable and USB debugging on:
+You need Android 10 or newer and [adb](https://developer.android.com/tools/releases/platform-tools) on your computer. Download `MyDashAuto-1.0.0.apk` and `instalar.sh` from the [release page](https://github.com/thyagodantas/mydashauto/releases/latest). With the phone on a cable and USB debugging on, run this in the folder with both files:
+
+```bash
+sh instalar.sh MyDashAuto-1.0.0.apk
+```
+
+Then open MyDashAuto on the phone and allow location, notifications and media control. Use the script for every update: real cars refuse an app installed with plain `adb install` or by opening the APK on the phone. Google may change that rule at any time. To try it without a car, use the [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
+
+### Build it yourself
+
+With JDK 17 and the Android SDK:
 
 ```bash
 ./gradlew assembleDebug
 scripts/instalar.sh
 ```
 
-Then open MyDashAuto on the phone and allow location, notifications and media control. Use the script for every update: real cars refuse an app installed with plain `adb install`. Google may change that rule at any time. To try it without a car, use the [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu).
+Your own build has a different signature. To switch between it and the released APK, uninstall the app first. That deletes the saved places.
 
 ## How it is built
 

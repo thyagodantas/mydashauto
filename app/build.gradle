@@ -1,5 +1,10 @@
 plugins { id 'com.android.application' }
 
+// The release key stays out of the repository. Without keystore.properties the release APK is unsigned.
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
 android {
     namespace = 'io.github.thyagodantas.mydashauto'
     compileSdk = 36
@@ -8,7 +13,20 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 1
-        versionName = '1.0'
+        versionName = '1.0.0'
+    }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile = file(key.storeFile)
+                storePassword = key.storePassword
+                keyAlias = key.keyAlias
+                keyPassword = key.storePassword
+            }
+        }
+    }
+    buildTypes {
+        release { if (keyFile.exists()) signingConfig = signingConfigs.release }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
