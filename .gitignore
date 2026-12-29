@@ -1,0 +1,11 @@
+.tools/
+.gradle/
+build/
+.idea/
+.DS_Store
+local.properties
+*.jks
+*.keystore
+keystore.properties
+# The source 3D model is 40 MB; model/README.md says where to get it.
+model/src/
