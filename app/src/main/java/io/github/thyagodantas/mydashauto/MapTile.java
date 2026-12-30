@@ -151,15 +151,22 @@ public class MapTile {
             return k >>> 3;
         }
 
+        /** Size of the next field. A damaged file could send the cursor backwards and loop forever. */
+        private int length() {
+            long n = varint();
+            if (n < 0 || n > end - i) throw new IllegalArgumentException("damaged map square");
+            return (int) n;
+        }
+
         Reader sub() {
-            int n = (int) varint();
+            int n = length();
             Reader r = new Reader(b, i, i + n);
             i += n;
             return r;
         }
 
         String string() {
-            int n = (int) varint();
+            int n = length();
             String s = new String(b, i, n, StandardCharsets.UTF_8);
             i += n;
             return s;
@@ -177,7 +184,7 @@ public class MapTile {
                 case 0 -> varint();
                 case 1 -> i += 8;
                 case 2 -> {
-                    int n = (int) varint();
+                    int n = length();
                     i += n;
                 }
                 case 5 -> i += 4;
