@@ -37,10 +37,10 @@ Projeto em começo. Funciona no simulador oficial do Android Auto (800x480 e 128
 
 Precisa de Android 10 ou mais novo e do [adb](https://developer.android.com/tools/releases/platform-tools) no computador.
 
-1. Baixe `MyDashAuto-1.0.0.apk` e `instalar.sh` na [página da versão](https://github.com/thyagodantas/mydashauto/releases/latest). Com o celular no cabo e a depuração USB ligada, rode na pasta dos dois arquivos:
+1. Baixe `MyDashAuto-1.0.1.apk` e `instalar.sh` na [página da versão](https://github.com/thyagodantas/mydashauto/releases/latest). Com o celular no cabo e a depuração USB ligada, rode na pasta dos dois arquivos:
 
    ```bash
-   sh instalar.sh MyDashAuto-1.0.0.apk
+   sh instalar.sh MyDashAuto-1.0.1.apk
    ```
 
    Só abrir o APK no celular instala o app, mas ele não aparece no carro.
