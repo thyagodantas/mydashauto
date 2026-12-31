@@ -67,6 +67,8 @@ O APK compilado por você tem outra assinatura. Para trocar entre ele e o da pá
 
 **Navegar** busca um lugar por texto ou voz e manda a rota para o Waze ou o Google Maps. O botão no alto da tela troca o app de mapa.
 
+Com o celular bloqueado, o Android não deixa o app de mapa abrir na tela dele. Nesse caso o painel guarda a rota e avisa: toque no ícone do Waze ou do Maps na barra do carro, e a navegação começa sozinha.
+
 - Os resultados aparecem enquanto você digita. Tocar no endereço inicia a rota.
 - Tocar na estrela ao lado salva o lugar com o nome que você quiser. Os lugares salvos aparecem no começo do menu.
 - **Encerrar rota** tira o destino do painel e termina a rota no app de mapa. O Waze não tem um botão só para a rota, então ele é desligado.
@@ -78,6 +80,7 @@ Com o Google Maps, o painel mostra distância, hora de chegada, instrução e se
 
 - Esconder a barra lateral ou inferior.
 - Trocar para a tela do Waze ou do Maps por um botão do painel. É preciso tocar no ícone deles na barra.
+- Manter a navegação do Maps rodando quando ela foi iniciada na tela do carro e o painel volta para a frente. O próprio Maps pausa e continua ao ser reaberto. Para ver os dois, use **Dash ao lado**.
 - Ler a rota do Waze, que não informa distância nem chegada para outros apps.
 
 ## Privacidade

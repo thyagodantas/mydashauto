@@ -16,7 +16,7 @@ Screens come from the app, with demo data. The interface is in Portuguese for no
 - **3D car** you spin with a finger. Parked, it is a showroom; driving, the street goes by.
 - **Headlights:** when Android Auto switches to night mode, the scene darkens and the lights come on.
 - **Trip:** distance driven and, with a route, what is left, arrival time and next turn.
-- **Navigation:** search a place, save it with a star and send the route to Waze or Google Maps.
+- **Navigation:** search a place, save it with a star and send the route to Waze or Google Maps. With the phone locked, tap the map app on the car's bar and the route starts there.
 - **Music:** cover and controls for whatever is playing.
 - **Weather and headlight reminders** on highways, in rain, in fog or after dark.
 

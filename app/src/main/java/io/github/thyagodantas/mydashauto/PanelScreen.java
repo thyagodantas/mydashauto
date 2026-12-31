@@ -31,9 +31,13 @@ abstract class PanelScreen extends Screen {
     }
 
     final void go(Place p) {
-        boolean ok = Navigator.to(getCarContext(), p.lat(), p.lon());
-        if (ok) Trip.start(p.name(), p.lat(), p.lon());
-        say(ok ? "Rota para " + p.name() + " no " + Navigator.app(getCarContext()).label : "Não consegui abrir o app de mapa");
+        Navigator.Result result = Navigator.to(getCarContext(), p.lat(), p.lon());
+        if (result != Navigator.Result.FAILED) Trip.start(p.name(), p.lat(), p.lon());
+        say(switch (result) {
+            case STARTED -> "Rota para " + p.name() + " no " + Navigator.app(getCarContext()).label;
+            case WAITING -> "Toque no " + Navigator.app(getCarContext()).label + " na barra para iniciar a rota";
+            case FAILED -> "Não consegui abrir o app de mapa";
+        });
         getScreenManager().popToRoot();
     }
 

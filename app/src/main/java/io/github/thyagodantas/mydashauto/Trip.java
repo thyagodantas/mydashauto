@@ -40,7 +40,10 @@ public final class Trip {
         goal = new Goal(name, at(lat, lon));
     }
 
-    public static void end() { goal = null; }
+    public static void end() {
+        goal = null;
+        Navigator.forget();
+    }
 
     /** What the panel shows. Called on every redraw, so asking for a new distance is spaced out in here. */
     public static Route route(Telemetry.State s) {
