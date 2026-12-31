@@ -9,6 +9,7 @@ uniform float uDay;    // 0 = night studio, 1 = daylight studio
 uniform vec3 uBg;
 const vec3 LED = vec3(0.42, 0.66, 1.0); // 8000K, pushed slightly bluer to read well on a small screen
 uniform float uBrake;
+uniform float uBlur;   // how solid the disc over the spinning spokes is
 out vec4 o;
 float box(vec2 p, vec2 c, vec2 h, float s) { vec2 d = abs(p - c) - h; return 1.0 - smoothstep(-s, s, max(d.x, d.y)); }
 // Analytic studio: overhead softbox, side strips and a cool rim, blurred by roughness.
@@ -47,6 +48,13 @@ void main() {
   else if (vM == 11) { base = vec3(0.55); rough = 0.5; }
   else if (vM == 12) { base = vec3(0.12); f0 = 0.1; emit = vec3(0.9, 0.95, 1.0) * 0.8 * uLights; }
   else if (vM == 13) { base = vec3(0.42, 0.43, 0.45); rough = 0.3; metal = 1.0; }
+  else if (vM == 14) { // spokes in motion: the light stays put, as on turned metal
+    base = vec3(0.34, 0.35, 0.37); rough = 0.4; metal = 1.0;
+    float r = length(vL.xz);
+    float fan = pow(abs(vL.z) / max(r, 0.001), 5.0);
+    ao = pow(ao, 1.6) * mix(1.0, 0.7 + 0.9 * fan, smoothstep(0.02, 0.08, r)) * (0.94 + 0.06 * sin(r * 420.0));
+    emit = base * ao * mix(0.24, 0.3, uDay);
+  }
   float nv = max(dot(N, V), 0.0);
   vec3 F0 = mix(vec3(f0), base, metal);
   vec3 F = F0 + (1.0 - F0) * pow(1.0 - nv, 5.0) * (1.0 - rough) * step(0.001, f0);
@@ -55,5 +63,5 @@ void main() {
   col = col * (2.51 * col + 0.03) / (col * (2.43 * col + 0.59) + 0.14);
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
   float fade = uFade < 1.0 ? uFade * exp(vP.z * 2.6) : 1.0;
-  o = vec4(mix(uBg, col, fade), 1.0);
+  o = vec4(mix(uBg, col, fade), vM == 14 ? uBlur : 1.0);
 }

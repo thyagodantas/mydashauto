@@ -39,6 +39,12 @@ public class CarRenderer {
     private static final float FAR = 90f;
     private static final float WHEEL_RADIUS = 0.3256f;
     private static final float TRACK = 0.749f;
+    private static final float WHEEL_SPIN = 5f; // radians per second; at 30 fps, anything much faster makes the spokes flicker or run backwards
+    /** What the spokes average out to when they turn: radius, how far out, and how much of that ring is metal. */
+    private static final float[][] SPOKES = {
+        {0f, 0.077f, 1f}, {0.055f, 0.077f, 0.98f}, {0.085f, 0.084f, 0.73f}, {0.105f, 0.090f, 0.45f}, {0.135f, 0.097f, 0.37f},
+        {0.165f, 0.100f, 0.39f}, {0.187f, 0.100f, 0.45f}, {0.203f, 0.092f, 0.95f}, {0.225f, 0.100f, 0.98f}, {0.241f, 0.104f, 0.98f},
+    };
     private static final float MOVING_YAW = 190f;
     private static final float[] AXLES = {1.280f, -1.280f};
     private static final float[] SIDES = {1f, -1f};
@@ -67,7 +73,7 @@ public class CarRenderer {
     private int left, top, right, bottom; // the part of the surface that is visible
 
     private int carProgram, floorProgram, hudProgram, glowProgram, sceneryProgram, rainProgram;
-    private Mesh car, wheel;
+    private Mesh car, wheel, spinning;
     private int quadVao;
     private int hudTexture;
     private Bitmap hud;
@@ -84,7 +90,8 @@ public class CarRenderer {
     private float strip; // fades the roadside out and in when the surroundings change
     private float rain;
     private long movedAt;
-    private float roll;
+    private float roll, wheelTurn;
+    private float blur; // 0 = the spokes are seen, 1 = they have melted into a disc
     private long lastFrame;
     private float shownSpeed;
     private float brake;
@@ -300,6 +307,7 @@ public class CarRenderer {
         int bodyVertices = bytes.getInt(0), bodyIndices = bytes.getInt(4), wheelVertices = bytes.getInt(8), wheelIndices = bytes.getInt(12);
         car = mesh(bytes, 16, bodyVertices, bodyIndices);
         wheel = mesh(bytes, 16 + bodyVertices * 40 + bodyIndices * 4, wheelVertices, wheelIndices);
+        spinning = spinningWheel();
 
         // A square for the floor, the glows, the rain and the 2D layer.
         int[] ids = new int[3];
@@ -336,6 +344,25 @@ public class CarRenderer {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices * 4, bytes, GL_STATIC_DRAW);
         vertexLayout();
         return new Mesh(vao[0], indices);
+    }
+
+    /** A shallow dish just in front of the spokes, drawn over them as the wheel gets faster. */
+    private static Mesh spinningWheel() {
+        int rings = SPOKES.length, steps = 48, vertices = rings * (steps + 1), indices = (rings - 1) * steps * 6;
+        ByteBuffer bytes = ByteBuffer.allocateDirect(vertices * 40 + indices * 4).order(ByteOrder.nativeOrder());
+        for (float[] ring : SPOKES) {
+            for (int i = 0; i <= steps; i++) {
+                float a = MathF.radians(360f * i / steps), x = MathF.cos(a), z = MathF.sin(a);
+                for (float v : new float[]{x * ring[0], Math.min(ring[1] + 0.02f, 0.112f), z * ring[0], x * 0.2f, 0.98f, z * 0.2f, 14f, 0f, 0f, ring[2]}) bytes.putFloat(v);
+            }
+        }
+        for (int r = 0; r < rings - 1; r++) {
+            for (int i = 0; i < steps; i++) {
+                int a = r * (steps + 1) + i, b = a + steps + 1;
+                for (int v : new int[]{a, b, a + 1, a + 1, b, b + 1}) bytes.putInt(v);
+            }
+        }
+        return mesh(bytes, 0, vertices, indices);
     }
 
     private static Mesh upload(Scenery s) {
@@ -421,6 +448,10 @@ public class CarRenderer {
         float day = 1f - night;
         for (int i = 0; i < 3; i++) bg[i] = BG_NIGHT[i] + (BG_DAY[i] - BG_NIGHT[i]) * day;
         roll = (roll + shownSpeed / 3.6f * dt) % (Scenery.LENGTH * 10);
+        float spin = shownSpeed / 3.6f / WHEEL_RADIUS;
+        wheelTurn = (wheelTurn + spin / MathF.sqrt(1f + spin * spin / (WHEEL_SPIN * WHEEL_SPIN)) * dt) % MathF.radians(360f);
+        float fast = MathF.clamp((shownSpeed - 6f) / 30f, 0f, 1f);
+        blur = fast * fast * (3f - 2f * fast);
 
         aim();
         glViewport(0, 0, width, height);
@@ -496,8 +527,19 @@ public class CarRenderer {
         glBindVertexArray(car.vao);
         glDrawElements(GL_TRIANGLES, car.count, GL_UNSIGNED_INT, 0);
 
-        glBindVertexArray(wheel.vao);
-        float turn = roll / WHEEL_RADIUS, c = MathF.cos(turn), s = MathF.sin(turn);
+        drawWheels(wheel, wheelTurn, side);
+        if (blur < 0.01f) return;
+        set(carProgram, "uBlur", blur * 0.8f); // a hint of the spokes stays, so that it still looks like it turns
+        glEnable(GL_BLEND);
+        glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
+        drawWheels(spinning, 0f, side);
+        glDisable(GL_BLEND);
+    }
+
+    private void drawWheels(Mesh mesh, float turn, float side) {
+        int uModel = loc(carProgram, "uModel");
+        glBindVertexArray(mesh.vao);
+        float c = MathF.cos(turn), s = MathF.sin(turn);
         for (float x : AXLES) {
             for (float y : SIDES) {
                 // Rolling forward turns the top of the wheel towards +x.
@@ -511,7 +553,7 @@ public class CarRenderer {
                 model[13] = y * TRACK;
                 model[14] = WHEEL_RADIUS * side;
                 glUniformMatrix4fv(uModel, 1, false, model, 0);
-                glDrawElements(GL_TRIANGLES, wheel.count, GL_UNSIGNED_INT, 0);
+                glDrawElements(GL_TRIANGLES, mesh.count, GL_UNSIGNED_INT, 0);
             }
         }
     }

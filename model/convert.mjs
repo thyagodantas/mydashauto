@@ -28,6 +28,17 @@ const normals = (i, P, I) => {
   }
   return score[0] >= score[1] ? raw : alt;
 };
+// The wheels' own normals point the wrong way, which made the wheel flash as it turned: work them out from the shape.
+const fromShape = (P, I) => {
+  const n = new Float32Array(P.length);
+  for (let t = 0; t < I.length; t += 3) {
+    const v = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], u = [0, 1, 2].map(q => P[v[1] + q] - P[v[0] + q]), w = [0, 1, 2].map(q => P[v[2] + q] - P[v[0] + q]);
+    const g = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    for (const i of v) for (let q = 0; q < 3; q++) n[i + q] += g[q];
+  }
+  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; for (let q = 0; q < 3; q++) n[i + q] /= l; }
+  return n;
+};
 const out = { car: { v: [], i: [], n: 0 }, wheel: { v: [], i: [], n: 0 } };
 // Source panels are duplicated back to back; one copy is enough because the shader faces normals to the eye.
 // Vertex clustering; the key includes the normal so creases survive. cell 0 only welds.
@@ -60,7 +71,7 @@ for (const m of j.meshes) for (const p of m.primitives) {
   if (DROP_MAT.has(p.material) || DROP_PRIM.has(k) || k >= 420 || (isWheel && k < 137)) continue;
   let mat = MAT[p.material]; if (mat === undefined) throw new Error('material ' + p.material);
   if (isWheel && mat === CHROME) mat = RIM;
-  const P = vec(p.attributes.POSITION), I = read(p.indices, 1), N = normals(p.attributes.NORMAL, P, I), d = isWheel ? out.wheel : out.car, b0 = d.i.length;
+  const P = vec(p.attributes.POSITION), I = read(p.indices, 1), N = isWheel ? fromShape(P, I) : normals(p.attributes.NORMAL, P, I), d = isWheel ? out.wheel : out.car, b0 = d.i.length;
   const cell = mat === TIRE ? .006 : isWheel ? .003 : mat === BODY ? 0 : .003;
   emit(d, P, N, I, mat, cell, isWheel ? toWheel : toCar);
   stats[p.material] = (stats[p.material] || 0) + (d.i.length - b0) / 3;
